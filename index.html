@@ -168,6 +168,36 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .links a span{font-size:13px;color:var(--mute)}
 .links a:hover{border-color:var(--amber)}
 @media(max-width:900px){.sell,.setup,.links{grid-template-columns:1fr}}
+
+.setup>*,.pair>*,.demo>*,.sell>*,.grid>*,.sc>*,.trust>*,.links>*,.flow>*{min-width:0}
+pre{white-space:pre;-webkit-overflow-scrolling:touch}
+.navcta{display:none;font-size:14px;font-weight:600;background:var(--ink);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px}
+@media(max-width:900px){
+  .navcta{display:inline-block}
+  header.hero{padding:48px 0 40px}
+  .lede{font-size:16px}
+  .pair{margin-top:36px;gap:14px}
+  .pcard{padding:22px}
+  .pcard h3{font-size:22px}
+  section{padding:56px 0}
+  .sh{margin-bottom:28px}
+  .sh h2{font-size:28px}
+  .sh p{font-size:16px}
+  .sbox{padding:20px 16px}
+  pre{font-size:12px;padding:12px 12px;padding-right:56px}
+  .first{padding:20px 18px}
+  .cmp,.cmp tbody,.cmp tr,.cmp td{display:block;width:100%!important}
+  .cmp tr:first-child{display:none}
+  .cmp tr{border-bottom:1px solid var(--line);padding:12px 4px}
+  .cmp td{border:none;padding:4px 14px}
+  .cmp td:nth-child(2):before{content:"AI 重做：";color:var(--mute)}
+  .demo{margin-top:32px}
+  .final{padding:64px 0 72px}
+  .final h2{font-size:30px}
+  .btn{min-height:44px}
+}
+@media(max-width:900px){.hero .pair{display:none}}
+@media(max-width:560px){.links{grid-template-columns:1fr}h1{font-size:34px}}
 </style>
 </head>
 <body>
@@ -179,6 +209,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     <li><a href="#how">怎么配合</a></li>
     <li><a href="#links">文档</a></li>
   </ul>
+  <a class="navcta" href="#setup">快速上手</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">

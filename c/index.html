@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>botmux × Amber：说一句话，AI 帮你做；再说一句，全组都能用</title>
+<meta name="description" content="botmux 把 Claude Code、Codex 等 AI 编程工具拉进飞书群；Amber 把跑通的操作封存成审核过的应用，一键执行、定时运行。">
+<style>
+:root{
+  --bg:#f6f6f9;--card:#fff;--ink:#16171d;--ink2:#4b4e5c;--ink3:#8a8d9b;--line:#e7e7ee;
+  --blue:#3d63ff;--blue-soft:#eef2ff;--amber:#f29a0b;--amber-deep:#c47500;--amber-soft:#fff5e3;
+  --green:#18a058;--green-soft:#e9f8ef;--red:#e5484d;--red-soft:#fdecec;
+  --r:22px;--shadow:0 1px 2px rgba(20,20,40,.04),0 8px 30px rgba(20,20,40,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.7;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:#efeff5;padding:1px 6px;border-radius:6px;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.kicker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--ink3);margin-bottom:10px}
+h2{font-size:clamp(28px,6vw,46px);line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.sh{max-width:720px;margin-bottom:36px}
+.sh p{color:var(--ink2);margin-top:12px;font-size:17px}
+.bm{color:var(--blue)}.am{color:var(--amber-deep)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(246,246,249,.82);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid rgba(0,0,0,.05)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;white-space:nowrap;color:var(--ink)}
+.logo i{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#8a5cff 55%,var(--amber));display:block}
+nav ul{display:flex;list-style:none;gap:4px}
+nav ul a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink2);font-size:14px;border-radius:12px}
+nav ul a:hover{background:#ececf2;text-decoration:none}
+nav ul li.keep{display:none}
+@media(max-width:720px){nav ul li:not(.keep){display:none}nav ul li.keep{display:block}nav ul .keep a{background:var(--ink);color:#fff;font-weight:600;padding:0 16px}}
+
+/* hero */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero .wrap>*{min-width:0}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink2);margin-bottom:22px}
+.pill b{width:8px;height:8px;border-radius:50%;background:var(--green);display:block}
+h1{font-size:clamp(36px,8.2vw,66px);line-height:1.14;letter-spacing:-.03em;font-weight:800}
+h1 span{display:block}
+h1 .g1{background:linear-gradient(90deg,var(--blue),#7b5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 .g2{background:linear-gradient(90deg,#e0820a,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:18px;color:var(--ink2);margin:22px 0 30px;max-width:540px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px}
+.btn:hover{text-decoration:none}
+.btn.p{background:var(--ink);color:#fff}
+.btn.p:hover{background:#2c2e38}
+.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.s:hover{border-color:#cfd0da}
+.duo{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;font-size:14px;color:var(--ink2)}
+.duo span{display:inline-flex;align-items:center;gap:7px;background:#fff;border-radius:12px;padding:7px 12px;border:1px solid var(--line)}
+.duo i{width:9px;height:9px;border-radius:3px;display:block}
+
+/* phone */
+.phone{width:100%;max-width:380px;margin:0 auto;background:#111216;border-radius:46px;padding:11px;box-shadow:0 30px 80px rgba(30,30,70,.22),0 0 0 1px rgba(0,0,0,.2)}
+.screen{background:#f3f4f7;border-radius:36px;overflow:hidden;position:relative}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;font-size:12px;font-weight:600;color:var(--ink)}
+.sbar .notch{width:86px;height:24px;background:#111216;border-radius:14px}
+.chead{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;border-bottom:1px solid #e4e5ec;background:#f9f9fb}
+.chead .gav{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#69a7ff,#3d63ff);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;flex:none}
+.chead b{font-size:14px;display:block;line-height:1.3}
+.chead small{font-size:11px;color:var(--ink3)}
+.chead .demo{margin-left:auto;font-size:11px;background:#e8e9f0;color:var(--ink2);padding:2px 8px;border-radius:6px}
+.thread{padding:14px 12px 54px;display:flex;flex-direction:column;gap:12px;min-height:520px}
+.m{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.m .av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.av.u{background:#8e95a8}.av.c{background:#3fb37f}.av.b{background:var(--blue)}.av.a{background:var(--amber)}
+.m .body{min-width:0;max-width:calc(100% - 38px)}
+.m .nm{font-size:10.5px;color:var(--ink3);margin:0 0 2px 2px}
+.bub{background:#fff;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.m.me{flex-direction:row-reverse}
+.m.me .nm{text-align:right}
+.m.me .bub{background:#d9e4ff;border-radius:14px 4px 14px 14px}
+.at{color:var(--blue);font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:5px;height:62px;margin-top:8px;padding:6px 6px 0;background:#f6f8ff;border-radius:8px}
+.chart i{flex:1;background:linear-gradient(180deg,#7b96ff,var(--blue));border-radius:3px 3px 0 0;display:block}
+.claim{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.04);font-size:12.5px;width:236px;max-width:100%}
+.claim .t{background:var(--amber-soft);color:var(--amber-deep);font-weight:700;padding:8px 11px;font-size:13px}
+.claim .r{padding:2px 11px;color:var(--ink2)}
+.claim .r:first-of-type{padding-top:8px}
+.claim .bt{display:flex;gap:6px;padding:8px 11px 10px}
+.claim .bt span{flex:1;text-align:center;border-radius:8px;padding:4px 0;border:1px solid var(--line);font-weight:600;font-size:12px}
+.claim .bt .on{background:var(--amber);border-color:var(--amber);color:#fff}
+.res{font-size:12.5px}
+.res .n{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.res .spark{display:block;width:100%;height:30px;margin-top:4px}
+.sys{align-self:center;font-size:11px;color:var(--ink3);background:#e8e9ef;border-radius:8px;padding:3px 10px;text-align:center}
+.replay{position:absolute;right:12px;bottom:10px;border:0;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:999px;font:inherit;font-size:12px;color:var(--ink2);padding:0 12px;min-height:32px;cursor:pointer}
+
+/* chat animation */
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.play .seq{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
+.play .seq:nth-child(1){animation-delay:.3s}
+.play .seq:nth-child(2){animation-delay:1.3s}
+.play .seq:nth-child(3){animation-delay:2.5s}
+.play .seq:nth-child(4){animation-delay:3.4s}
+.play .seq:nth-child(5){animation-delay:4.3s}
+.play .seq:nth-child(6){animation-delay:5.3s}
+.play .seq:nth-child(7){animation-delay:6.2s}
+@media (prefers-reduced-motion:reduce){.play .seq{animation:none}html{scroll-behavior:auto}.replay{display:none}}
+
+/* quick start */
+#start{padding-top:56px}
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tracks>*{min-width:0}
+.track{background:var(--card);border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+.track .hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.track .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.track.b .ic{background:var(--blue-soft);color:var(--blue)}
+.track.a .ic{background:var(--amber-soft);color:var(--amber-deep)}
+.track .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.track h3{font-size:22px;letter-spacing:-.01em}
+.track .time{font-size:13px;color:var(--ink3);font-weight:500}
+.track .need{font-size:14.5px;color:var(--ink2);margin:8px 0 20px;padding:10px 14px;background:#f6f6f9;border-radius:14px}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding-left:44px;padding-bottom:22px;min-width:0}
+ol.steps>li:last-child{padding-bottom:0}
+ol.steps>li:before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.track.b ol.steps>li:before{background:var(--blue)}
+.track.a ol.steps>li:before{background:var(--amber)}
+ol.steps>li:not(:last-child):after{content:"";position:absolute;left:14.5px;top:36px;bottom:6px;width:1px;background:var(--line)}
+ol.steps h4{font-size:16.5px;line-height:30px;margin-bottom:6px}
+ol.steps p{font-size:15px;color:var(--ink2);margin-top:8px}
+.code{position:relative;background:#16171d;border-radius:14px;min-width:0;padding-top:44px;overflow:hidden}
+.code:before{content:"";position:absolute;left:16px;top:18px;width:36px;height:8px;background:radial-gradient(circle,#ff5f57 3.5px,transparent 4px) 0 0/12px 8px repeat-x;opacity:.9}
+.code:after{content:"";position:absolute;left:0;right:0;top:44px;height:1px;background:rgba(255,255,255,.08)}
+.code pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65;color:#e9eaf2;padding:12px 16px 14px;overflow-x:auto;white-space:pre;-webkit-overflow-scrolling:touch}
+.code pre .c{color:#8b8fa3}
+.code button{position:absolute;top:0;right:0;min-height:44px;min-width:56px;padding:0 12px;border:0;border-radius:0 14px 0 10px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.code button:hover{background:rgba(255,255,255,.18)}
+.code button.ok{background:var(--green)}
+.say-line{margin-top:10px;background:var(--blue-soft);color:#2846c9;border-radius:12px;padding:10px 14px;font-size:15px}
+.track .more{margin-top:20px;font-size:14.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:16px}
+
+.first{margin-top:22px;background:linear-gradient(135deg,#fff 0%,#fff 60%,var(--amber-soft) 100%);border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+.first h3{font-size:20px;margin-bottom:14px}
+.first ol{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:f}
+.first li{counter-increment:f;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;font-size:14.5px;color:var(--ink2);min-width:0}
+.first li:before{content:counter(f);display:block;font-weight:800;color:var(--amber-deep);font-size:18px;margin-bottom:4px}
+.q{color:var(--ink);font-weight:600}
+
+/* scenarios */
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.scen>*{min-width:0}
+.sc{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.sc .tg{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;margin-bottom:12px}
+.sc .tg em{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none}
+.ba{display:flex;flex-direction:column;gap:8px;flex:1}
+.ba .lbl{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--ink3);margin-top:4px}
+.ba .lbl.after{color:var(--green)}
+.before{background:#f6f6f9;border-radius:14px;padding:10px 12px;font-size:14.5px;color:var(--ink2)}
+.mini{background:#f3f4f7;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mini .m .av{width:24px;height:24px;font-size:10px}
+.mini .m .body{max-width:calc(100% - 32px)}
+.mini .bub{font-size:13.5px}
+.alert{border-left:3px solid var(--red)}
+.ok-t{color:var(--green);font-weight:600}
+.pay{margin-top:14px;font-weight:600;font-size:15.5px;display:flex;gap:8px;align-items:flex-start}
+.pay:before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+.sc.wide{grid-column:span 1}
+
+/* why */
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.why>*{min-width:0}
+.w{background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+.w b{display:block;font-size:17px;margin-bottom:10px}
+.w .x{font-size:14px;color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.w .v{font-size:15px;color:var(--ink);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:14.5px;color:var(--ink2)}
+.chips span b{color:var(--ink)}
+
+/* links */
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.links>*{min-width:0}
+.links a{display:block;background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--shadow);color:var(--ink);transition:transform .2s}
+.links a:hover{text-decoration:none;transform:translateY(-3px)}
+.links a i{display:block;width:10px;height:10px;border-radius:3px;margin-bottom:14px}
+.links b{display:block;font-size:17px}
+.links span{display:block;font-size:14px;color:var(--ink3);margin-top:4px}
+.links a:after{content:"→";display:block;margin-top:14px;color:var(--ink3)}
+
+.final{text-align:center;padding:84px 0 72px}
+.final h2{margin-bottom:14px}
+.final p{color:var(--ink2);font-size:17px;margin-bottom:28px}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:13.5px;color:var(--ink3)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:1000px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px}
+  .tracks{grid-template-columns:1fr}
+  .scen{grid-template-columns:1fr 1fr}
+  .why{grid-template-columns:1fr 1fr}
+  .links{grid-template-columns:1fr 1fr}
+  .first ol{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  section{padding:56px 0}
+  .hero{padding:34px 0 24px}
+  .lede{font-size:17px}
+  .cta .btn{flex:1 1 auto}
+  .phone{border-radius:40px;padding:9px}
+  .screen{border-radius:32px}
+  .thread{min-height:0}
+  .track{padding:20px 16px;border-radius:24px}
+  ol.steps>li{padding-left:40px}
+  .scen,.why,.links,.first ol{grid-template-columns:1fr}
+  .first{padding:20px 16px}
+  .sh p{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i></i>botmux × Amber</a>
+  <ul>
+    <li><a href="#start">快速上手</a></li>
+    <li><a href="#uses">能做什么</a></li>
+    <li><a href="#why">为什么要存</a></li>
+    <li><a href="#links">文档</a></li>
+    <li class="keep"><a href="#start">开始上手</a></li>
+  </ul>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <div class="pill"><b></b>开源 · MIT · 在飞书里用 AI 干活</div>
+    <h1><span>说一句话，</span><span class="g1">AI 帮你做；</span><span>再说一句，</span><span class="g2">全组都能用。</span></h1>
+    <p class="lede">botmux 把 Claude Code、Codex 等 AI 工具拉进飞书群，像同事一样接活。跑通以后说一句「存进 Amber」，它就变成审核过的应用：谁都能一键执行、定时运行，执行时不经过模型。</p>
+    <div class="cta">
+      <a class="btn p" href="#start">10 分钟上手</a>
+      <a class="btn s" href="https://xu4wang.github.io/amber-manual/" target="_blank" rel="noopener">▶ 看视频手册</a>
+    </div>
+    <div class="duo">
+      <span><i style="background:var(--blue)"></i><b class="bm">botmux</b> 负责跑通</span>
+      <span><i style="background:var(--amber)"></i><b class="am">Amber</b> 负责交付</span>
+    </div>
+  </div>
+
+  <div class="phone" aria-label="示意：飞书群里的一段对话">
+    <div class="screen">
+      <div class="sbar"><span>9:41</span><span class="notch"></span><span>●●●</span></div>
+      <div class="chead"><div class="gav">运</div><div><b>运营群</b><small>话题 · 5 位成员</small></div><span class="demo">示意</span></div>
+      <div class="thread play" id="story">
+        <div class="m me seq"><div class="av u">我</div><div class="body"><div class="nm">我</div><div class="bub"><span class="at">@数据助手</span> 查一下近 7 天每天的新增用户数，画个柱状图。</div></div></div>
+        <div class="m seq"><div class="av b">AI</div><div class="body"><div class="nm">数据助手 · botmux</div><div class="bub">查好了，图表如下。需要的话可以存进 Amber，天数做成参数。
+          <div class="chart"><i style="height:46%"></i><i style="height:58%"></i><i style="height:52%"></i><i style="height:70%"></i><i style="height:66%"></i><i style="height:84%"></i><i style="height:94%"></i></div></div></div></div>
+        <div class="m me seq"><div class="av u">我</div><div class="body"><div class="nm">我</div><div class="bub">好，存进 Amber，叫「新增用户数」。</div></div></div>
+        <div class="m seq"><div class="av a">A</div><div class="body"><div class="nm">Amber</div>
+          <div class="claim"><div class="t">认领新应用 · 新增用户数</div><div class="r">参数：天数（默认 7）</div><div class="r">试运行确认后提交审核</div><div class="bt"><span class="on">试运行</span><span>提交审核</span></div></div></div></div>
+        <div class="sys seq">审核通过，应用已生效</div>
+        <div class="m seq"><div class="av c">同</div><div class="body"><div class="nm">同事</div><div class="bub"><span class="at">@Amber</span> 新增用户数 30</div></div></div>
+        <div class="m seq"><div class="av a">A</div><div class="body"><div class="nm">Amber</div><div class="bub res">近 30 天新增用户数 · 已按你的权限取数
+          <svg class="spark" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#f29a0b" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="0,24 14,22 28,25 42,19 56,20 70,16 84,18 98,13 112,15 126,11 140,12 154,8 168,10 184,5 200,6"/></svg>
+          <div style="color:var(--ink3);font-size:11px">不经过模型 · 几秒出结果</div></div></div></div>
+      </div>
+      <button class="replay" id="replay" type="button">↻ 重播</button>
+    </div>
+  </div>
+</div></header>
+
+<section id="start"><div class="wrap">
+  <div class="sh">
+    <span class="kicker">快速上手</span>
+    <h2>先装 botmux，<br>几分钟就能用上。</h2>
+    <p>想把跑通的操作交给全组用，再部署 Amber。Amber 一个组织部署一套就够了。</p>
+  </div>
+
+  <div class="tracks">
+    <div class="track b">
+      <div class="hd"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>botmux：3 步</h3><div class="time">每个人都可以装</div></div></div>
+      <div class="need">Linux / macOS（Windows 用 WSL2）。先确认要用的 AI CLI（如 Claude Code）已安装、登录，能在终端里正常对话。</div>
+      <ol class="steps">
+        <li><h4>安装</h4>
+          <div class="code"><pre>curl -fsSL https://raw.githubusercontent.com/deepcoldy/botmux/master/install.sh | sh</pre><button type="button">复制</button></div>
+          <p>装完开一个新终端。也可以 <code>npm install -g botmux</code>（需要 Node ≥ 22）。Mac 有原生桌面版，见 <a href="https://github.com/deepcoldy/botmux/releases" target="_blank" rel="noopener">Releases</a>。</p></li>
+        <li><h4>扫码配置机器人</h4>
+          <div class="code"><pre>botmux setup</pre><button type="button">复制</button></div>
+          <p>用飞书扫一次码，选 CLI 和默认工作目录。应用创建、权限和发布自动完成，扫码人就是管理员。</p></li>
+        <li><h4>启动，拉进群</h4>
+          <div class="code"><pre>botmux start</pre><button type="button">复制</button></div>
+          <p>把机器人拉进飞书群，或者直接私聊，发一句：</p>
+          <div class="say-line">@机器人 看看这个项目怎么构建，并跑一下测试。</div></li>
+      </ol>
+      <div class="more">完整说明见 <a href="https://deepcoldy.github.io/botmux/" target="_blank" rel="noopener">botmux 文档</a></div>
+    </div>
+
+    <div class="track a">
+      <div class="hd"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h3>Amber：部署 + 接入</h3><div class="time">一个组织一套</div></div></div>
+      <div class="need">服务端需要 macOS（脚本沙箱用 <code>sandbox-exec</code>）和 Node.js ≥ 24，另需一个飞书自建应用。</div>
+      <ol class="steps">
+        <li><h4>拿代码</h4>
+          <div class="code"><pre>git clone https://github.com/xu4wang/amber.git ~/amber
+cd ~/amber &amp;&amp; npm ci</pre><button type="button">复制</button></div></li>
+        <li><h4>配飞书应用和审核人</h4>
+          <div class="code"><pre>mkdir -p ~/.config/amber &amp;&amp; chmod 700 ~/.config/amber
+<span class="c"># lark-app.env（权限 0600）</span>
+AMBER_LARK_APP_ID=cli_xxxxxxxx
+AMBER_LARK_APP_SECRET=xxxxxxxx
+<span class="c"># config.json：admins、reviewers、machines、webBaseUrl</span></pre><button type="button">复制</button></div>
+          <p>字段见 <a href="https://github.com/xu4wang/amber/blob/main/docs/install.md" target="_blank" rel="noopener">安装与部署</a>，飞书权限见 <a href="https://github.com/xu4wang/amber/blob/main/docs/feishu-setup.md" target="_blank" rel="noopener">飞书应用配置</a>。</p></li>
+        <li><h4>启动</h4>
+          <div class="code"><pre>cd ~/amber &amp;&amp; node --no-warnings src/main.ts</pre><button type="button">复制</button></div>
+          <p>日志出现 <code>api listening</code>、<code>web listening</code>，审核人全部解析成功，就算好了。常驻用 launchd，对外用 nginx 转发。</p></li>
+        <li><h4>让 agent 用上 Amber</h4>
+          <p style="margin:0 0 8px">在每台跑 agent 的机器上装命令行（只依赖 Python 3）：</p>
+          <div class="code"><pre>mkdir -p ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/xu4wang/amber/main/client/amber -o ~/.local/bin/amber
+chmod 755 ~/.local/bin/amber
+amber config set-url http://amber.example.com
+amber info</pre><button type="button">复制</button></div>
+          <p>再把 <a href="https://github.com/xu4wang/amber/blob/main/skills/amber/SKILL.md" target="_blank" rel="noopener">skills/amber/SKILL.md</a> 放进 agent 的 skills 目录，比如 <code>~/.claude/skills/amber/</code>，新会话生效。</p></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="first">
+    <h3>装好以后，第一次这样用</h3>
+    <ol>
+      <li>让机器人把事情跑通：<span class="q">「查一下近 7 天每天的新增用户数，画个柱状图。」</span></li>
+      <li>结果对了，接着说：<span class="q">「存进 Amber，叫『新增用户数』，天数做成参数。」</span></li>
+      <li>Amber 发来认领卡：点「试运行」确认，再点「提交审核」。</li>
+      <li>审核人在飞书审批里同意，应用生效。</li>
+      <li>以后发 <span class="q">@Amber 新增用户数 30</span>，或者说 <span class="q">「每个工作日早上 9 点跑一下」</span>。</li>
+    </ol>
+  </div>
+</div></section>
+
+<section id="uses"><div class="wrap">
+  <div class="sh">
+    <span class="kicker">能做什么</span>
+    <h2>以前要找人、要等。<br>现在说一句就行。</h2>
+    <p>第一次让 AI 做出来，之后交给 Amber 反复用。下面是几个常见的用法。</p>
+  </div>
+
+  <div class="scen">
+    <div class="sc">
+      <div class="tg"><em style="background:var(--blue-soft)">📊</em>查数据出报表</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">写 SQL、导表格、做图，每次重来一遍。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="m me"><div class="av u">我</div><div class="body"><div class="bub"><span class="at">@Amber</span> 新增用户数 30</div></div></div>
+          <div class="m"><div class="av a">A</div><div class="body"><div class="bub">近 30 天结果和图表已出，完整表格在网站上看。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">参数一填，几秒出结果，不耗模型额度。</div>
+    </div>
+
+    <div class="sc">
+      <div class="tg"><em style="background:var(--red-soft)">🔔</em>有异常才提醒</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">每天打开后台看一眼，正常的时候也要看。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="sys">定时任务 · 每小时</div>
+          <div class="m"><div class="av a">A</div><div class="body"><div class="bub alert">失败告警：最近一小时失败数超过阈值，请看一下。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">正常时不说话，没有输出就不打扰人。</div>
+    </div>
+
+    <div class="sc">
+      <div class="tg"><em style="background:var(--amber-soft)">🗓️</em>定时周报</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">周一早上手工拼数据、写周报。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="m me"><div class="av u">我</div><div class="body"><div class="bub">周报这个，每周一早上 9 点跑一下。</div></div></div>
+          <div class="m"><div class="av a">A</div><div class="body"><div class="bub"><span class="ok-t">已设好</span>，到点发到这个群。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">说一句就排上，到点自动发。</div>
+    </div>
+
+    <div class="sc">
+      <div class="tg"><em style="background:#f1ecff">🤝</em>结果交给下一个机器人</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">一个人拿数据，再转给另一个人分析。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="m"><div class="av b">AI</div><div class="body"><div class="nm">数据助手</div><div class="bub">已用 amber 命令行拿到本周数据，交给分析助手写结论。</div></div></div>
+          <div class="m"><div class="av c">AI</div><div class="body"><div class="nm">分析助手</div><div class="bub">收到，结论稍后发在这个话题里。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">机器人之间分工、交接，人只看结果。</div>
+    </div>
+
+    <div class="sc">
+      <div class="tg"><em style="background:var(--green-soft)">📝</em>读自己的妙记和文档</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">AI 只有机器人身份，读不到你自己的东西。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="m me"><div class="av u">我</div><div class="body"><div class="bub">把我这周的会议妙记整理成要点。</div></div></div>
+          <div class="m"><div class="av b">AI</div><div class="body"><div class="bub">已通过 Amber 以你本人的身份读取，要点如下。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">以执行人本人的身份和权限运行。</div>
+    </div>
+
+    <div class="sc">
+      <div class="tg"><em style="background:#eef0f5">🙌</em>不会写代码的同事也能用</div>
+      <div class="ba">
+        <div class="lbl">以前</div>
+        <div class="before">只有会跟 AI 说清楚需求的人才用得上。</div>
+        <div class="lbl after">现在</div>
+        <div class="mini">
+          <div class="m me"><div class="av c">同</div><div class="body"><div class="bub">在网站上选了「新增用户数」，填 14，点执行。</div></div></div>
+          <div class="m"><div class="av a">A</div><div class="body"><div class="bub">完成。看到的是你有权限的数据。</div></div></div>
+        </div>
+      </div>
+      <div class="pay">飞书里、网站上，任何同事一键执行。</div>
+    </div>
+  </div>
+  <p style="margin-top:16px;font-size:13px;color:var(--ink3)">以上对话均为示意。</p>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <div class="sh">
+    <span class="kicker">为什么要存进 Amber</span>
+    <h2>AI 擅长做第一次。<br>Amber 管好之后每一次。</h2>
+  </div>
+  <div class="why">
+    <div class="w"><b>结果一致</b><div class="x">模型每次想法不同</div><div class="v">执行审核过的同一份代码，每次一致。</div></div>
+    <div class="w"><b>又快又省</b><div class="x">每次都推理、写代码</div><div class="v">直接执行脚本，不经过模型。</div></div>
+    <div class="w"><b>身份清楚</b><div class="x">AI 能看到什么说不清</div><div class="v">身份只来自飞书事件或网站登录，AI 和脚本伪造不了。</div></div>
+    <div class="w"><b>审过才跑</b><div class="x">没人看过它跑了什么</div><div class="v">审核后锁定；沙箱里执行，网络走白名单，密钥加密保存。</div></div>
+  </div>
+  <div class="chips">
+    <span><b>botmux</b> 适配 Claude Code、Codex 等 30+ 种 AI CLI</span>
+    <span><b>botmux</b> 每个话题一个独立会话，手机上随时追问、打断</span>
+    <span><b>botmux</b> 多机器人互相评审、交接，支持定时汇报</span>
+    <span><b>Amber</b> 代码和权限一起送审，全员同意才生效</span>
+    <span><b>Amber</b> 可上架给其他群安装</span>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <div class="sh"><span class="kicker">文档与源码</span><h2>想了解更多</h2></div>
+  <div class="links">
+    <a href="https://deepcoldy.github.io/botmux/" target="_blank" rel="noopener"><i style="background:var(--blue)"></i><b>botmux 文档</b><span>快速上手、多机器人协作、定时任务</span></a>
+    <a href="https://github.com/deepcoldy/botmux" target="_blank" rel="noopener"><i style="background:var(--blue)"></i><b>botmux on GitHub</b><span>deepcoldy/botmux · MIT</span></a>
+    <a href="https://xu4wang.github.io/amber-manual/docs/" target="_blank" rel="noopener"><i style="background:var(--amber)"></i><b>Amber 文档</b><span>快速上手、脚本约定、安装部署</span></a>
+    <a href="https://github.com/xu4wang/amber" target="_blank" rel="noopener"><i style="background:var(--amber)"></i><b>Amber on GitHub</b><span>xu4wang/amber · MIT</span></a>
+  </div>
+</div></section>
+
+<div class="final"><div class="wrap">
+  <h2>下一次，跑通了就存起来。</h2>
+  <p>在群里 @ 你的 AI 同事把事情做完，然后说一句「存进 Amber」。</p>
+  <div class="cta">
+    <a class="btn p" href="#start">开始上手</a>
+    <a class="btn s" href="https://xu4wang.github.io/amber-manual/" target="_blank" rel="noopener">▶ 看视频手册</a>
+  </div>
+</div></div>
+
+<footer><div class="wrap">
+  <span>botmux × Amber · Freeze what works.</span>
+  <span>示意对话中的数据为演示用</span>
+</div></footer>
+
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var pre=b.parentNode.querySelector('pre');
+    var text=pre.textContent.split('\n').filter(function(l){return !/^\s*#/.test(l)}).join('\n').trim();
+    var done=function(){b.textContent='已复制';b.classList.add('ok');setTimeout(function(){b.textContent='复制';b.classList.remove('ok')},1500)};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,fallback)}else{fallback()}
+    function fallback(){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}
+  });
+});
+document.getElementById('replay').addEventListener('click',function(){
+  var s=document.getElementById('story');s.classList.remove('play');void s.offsetWidth;s.classList.add('play');
+});
+</script>
+</body>
+</html>
