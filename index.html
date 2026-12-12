@@ -174,9 +174,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 <nav><div class="wrap">
   <div class="logo"><span class="drop"></span>botmux × Amber</div>
   <ul>
+    <li><a href="#setup">快速上手</a></li>
     <li><a href="#why">核心卖点</a></li>
     <li><a href="#how">怎么配合</a></li>
-    <li><a href="#setup">快速上手</a></li>
     <li><a href="#links">文档</a></li>
   </ul>
 </div></nav>
@@ -213,6 +213,68 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
     </div>
   </div>
 </div></header>
+
+<section id="setup"><div class="wrap">
+  <div class="sh">
+    <div class="k">QUICK START</div>
+    <h2>快速上手</h2>
+    <p>先装 botmux，几分钟就能在飞书里用上 AI 同事。想把跑通的操作交付给团队，再部署 Amber。Amber 一个组织部署一套就够了。</p>
+  </div>
+  <div class="setup">
+    <div class="sbox b">
+      <h3>botmux：3 步</h3>
+      <div class="sub">Linux / macOS（Windows 用 WSL2）。先确认要用的 AI CLI（如 Claude Code）已安装、登录，能在终端里正常对话。</div>
+      <div class="st"><h5><span>1</span>安装</h5>
+<pre><button>复制</button>curl -fsSL https://raw.githubusercontent.com/deepcoldy/botmux/master/install.sh | sh</pre>
+        <p>装完开一个新终端。也可以用 <code>npm install -g botmux</code>（需要 Node ≥ 22）。Mac 有原生桌面版，见 <a href="https://github.com/deepcoldy/botmux/releases" target="_blank" rel="noopener">Releases</a>。</p></div>
+      <div class="st"><h5><span>2</span>扫码配置机器人</h5>
+<pre><button>复制</button>botmux setup</pre>
+        <p>用飞书扫一次码，选 CLI 和默认工作目录。应用创建、权限配置和发布自动完成，扫码人自动成为管理员。</p></div>
+      <div class="st"><h5><span>3</span>启动，拉进群</h5>
+<pre><button>复制</button>botmux start</pre>
+        <p>把机器人拉进飞书群（或者直接私聊），发一句：</p>
+<pre>@机器人 看看这个项目怎么构建，并跑一下测试。</pre></div>
+      <p class="note">完整说明：<a href="https://deepcoldy.github.io/botmux/" target="_blank" rel="noopener">botmux 文档</a></p>
+    </div>
+
+    <div class="sbox a">
+      <h3>Amber：部署服务 + 接入 agent</h3>
+      <div class="sub">服务端需要 macOS（脚本沙箱用 <code>sandbox-exec</code>）和 Node.js ≥ 24，另需一个飞书自建应用。</div>
+      <div class="st"><h5><span>1</span>获取代码</h5>
+<pre><button>复制</button>git clone https://github.com/xu4wang/amber.git ~/amber
+cd ~/amber && npm ci</pre></div>
+      <div class="st"><h5><span>2</span>配置飞书应用和审核人</h5>
+<pre><button>复制</button>mkdir -p ~/.config/amber && chmod 700 ~/.config/amber
+<span class="c"># lark-app.env（权限 0600）</span>
+AMBER_LARK_APP_ID=cli_xxxxxxxx
+AMBER_LARK_APP_SECRET=xxxxxxxx
+<span class="c"># config.json：admins、reviewers、machines、webBaseUrl</span></pre>
+        <p>字段说明见 <a href="https://github.com/xu4wang/amber/blob/main/docs/install.md" target="_blank" rel="noopener">安装与部署</a>，飞书权限见 <a href="https://github.com/xu4wang/amber/blob/main/docs/feishu-setup.md" target="_blank" rel="noopener">飞书应用配置</a>。</p></div>
+      <div class="st"><h5><span>3</span>启动</h5>
+<pre><button>复制</button>cd ~/amber && node --no-warnings src/main.ts</pre>
+        <p>日志里出现 <code>api listening</code>、<code>web listening</code>，且审核人全部解析成功，就算启动成功。常驻运行用 launchd，对外用 nginx 转发。</p></div>
+      <div class="st"><h5><span>4</span>让 agent 用上 Amber</h5>
+        <p>在每台跑 agent 的机器上装命令行（只依赖 Python 3）：</p>
+<pre><button>复制</button>mkdir -p ~/.local/bin
+curl -fsSL https://raw.githubusercontent.com/xu4wang/amber/main/client/amber -o ~/.local/bin/amber
+chmod 755 ~/.local/bin/amber
+amber config set-url http://amber.example.com
+amber info</pre>
+        <p>再把 <a href="https://github.com/xu4wang/amber/blob/main/skills/amber/SKILL.md" target="_blank" rel="noopener">skills/amber/SKILL.md</a> 放进 agent 的 skills 目录，比如 <code>~/.claude/skills/amber/</code>，新会话生效。</p></div>
+    </div>
+  </div>
+
+  <div class="first">
+    <h3>装好以后，第一次这样用</h3>
+    <ol>
+      <li>在群里让机器人把事情跑通：<span class="say">「查一下近 7 天每天的新增用户数，画个柱状图。」</span></li>
+      <li>结果对了，接着说：<span class="say">「把刚才这个存进 Amber，叫『新增用户数』，天数做成参数。」</span></li>
+      <li>Amber 发来认领卡：点「试运行」确认结果，再点「提交审核」。</li>
+      <li>审核人在飞书审批里同意后，应用生效。</li>
+      <li>以后在群里发 <span class="say">@Amber 新增用户数 30</span>，或者说 <span class="say">「每个工作日早上 9 点跑一下」</span>。</li>
+    </ol>
+  </div>
+</div></section>
 
 <section id="why"><div class="wrap">
   <div class="sh">
@@ -279,67 +341,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
   </div>
 </div></section>
 
-<section id="setup"><div class="wrap">
-  <div class="sh">
-    <div class="k">QUICK START</div>
-    <h2>快速上手</h2>
-    <p>先装 botmux，几分钟就能在飞书里用上 AI 同事。想把跑通的操作交付给团队，再部署 Amber。Amber 一个组织部署一套就够了。</p>
-  </div>
-  <div class="setup">
-    <div class="sbox b">
-      <h3>botmux：3 步</h3>
-      <div class="sub">Linux / macOS（Windows 用 WSL2）。先确认要用的 AI CLI（如 Claude Code）已安装、登录，能在终端里正常对话。</div>
-      <div class="st"><h5><span>1</span>安装</h5>
-<pre><button>复制</button>curl -fsSL https://raw.githubusercontent.com/deepcoldy/botmux/master/install.sh | sh</pre>
-        <p>装完开一个新终端。也可以用 <code>npm install -g botmux</code>（需要 Node ≥ 22）。Mac 有原生桌面版，见 <a href="https://github.com/deepcoldy/botmux/releases" target="_blank" rel="noopener">Releases</a>。</p></div>
-      <div class="st"><h5><span>2</span>扫码配置机器人</h5>
-<pre><button>复制</button>botmux setup</pre>
-        <p>用飞书扫一次码，选 CLI 和默认工作目录。应用创建、权限配置和发布自动完成，扫码人自动成为管理员。</p></div>
-      <div class="st"><h5><span>3</span>启动，拉进群</h5>
-<pre><button>复制</button>botmux start</pre>
-        <p>把机器人拉进飞书群（或者直接私聊），发一句：</p>
-<pre>@机器人 看看这个项目怎么构建，并跑一下测试。</pre></div>
-      <p class="note">完整说明：<a href="https://deepcoldy.github.io/botmux/" target="_blank" rel="noopener">botmux 文档</a></p>
-    </div>
 
-    <div class="sbox a">
-      <h3>Amber：部署服务 + 接入 agent</h3>
-      <div class="sub">服务端需要 macOS（脚本沙箱用 <code>sandbox-exec</code>）和 Node.js ≥ 24，另需一个飞书自建应用。</div>
-      <div class="st"><h5><span>1</span>获取代码</h5>
-<pre><button>复制</button>git clone https://github.com/xu4wang/amber.git ~/amber
-cd ~/amber && npm ci</pre></div>
-      <div class="st"><h5><span>2</span>配置飞书应用和审核人</h5>
-<pre><button>复制</button>mkdir -p ~/.config/amber && chmod 700 ~/.config/amber
-<span class="c"># lark-app.env（权限 0600）</span>
-AMBER_LARK_APP_ID=cli_xxxxxxxx
-AMBER_LARK_APP_SECRET=xxxxxxxx
-<span class="c"># config.json：admins、reviewers、machines、webBaseUrl</span></pre>
-        <p>字段说明见 <a href="https://github.com/xu4wang/amber/blob/main/docs/install.md" target="_blank" rel="noopener">安装与部署</a>，飞书权限见 <a href="https://github.com/xu4wang/amber/blob/main/docs/feishu-setup.md" target="_blank" rel="noopener">飞书应用配置</a>。</p></div>
-      <div class="st"><h5><span>3</span>启动</h5>
-<pre><button>复制</button>cd ~/amber && node --no-warnings src/main.ts</pre>
-        <p>日志里出现 <code>api listening</code>、<code>web listening</code>，且审核人全部解析成功，就算启动成功。常驻运行用 launchd，对外用 nginx 转发。</p></div>
-      <div class="st"><h5><span>4</span>让 agent 用上 Amber</h5>
-        <p>在每台跑 agent 的机器上装命令行（只依赖 Python 3）：</p>
-<pre><button>复制</button>mkdir -p ~/.local/bin
-curl -fsSL https://raw.githubusercontent.com/xu4wang/amber/main/client/amber -o ~/.local/bin/amber
-chmod 755 ~/.local/bin/amber
-amber config set-url http://amber.example.com
-amber info</pre>
-        <p>再把 <a href="https://github.com/xu4wang/amber/blob/main/skills/amber/SKILL.md" target="_blank" rel="noopener">skills/amber/SKILL.md</a> 放进 agent 的 skills 目录，比如 <code>~/.claude/skills/amber/</code>，新会话生效。</p></div>
-    </div>
-  </div>
-
-  <div class="first">
-    <h3>装好以后，第一次这样用</h3>
-    <ol>
-      <li>在群里让机器人把事情跑通：<span class="say">「查一下近 7 天每天的新增用户数，画个柱状图。」</span></li>
-      <li>结果对了，接着说：<span class="say">「把刚才这个存进 Amber，叫『新增用户数』，天数做成参数。」</span></li>
-      <li>Amber 发来认领卡：点「试运行」确认结果，再点「提交审核」。</li>
-      <li>审核人在飞书审批里同意后，应用生效。</li>
-      <li>以后在群里发 <span class="say">@Amber 新增用户数 30</span>，或者说 <span class="say">「每个工作日早上 9 点跑一下」</span>。</li>
-    </ol>
-  </div>
-</div></section>
 
 <section id="links"><div class="wrap">
   <div class="sh"><div class="k">RESOURCES</div><h2>文档与源码</h2></div>
